@@ -33,17 +33,21 @@ Code behaviour that you cannot answer from this repository — it has access to 
 official documentation. For anything answerable by reading the files here, read them;
 delegating a lookup you could do directly costs a round trip and buys nothing.
 
+**For OpenCode:** Use the built-in `customize-opencode` skill — it covers plugin structure, config schema, and skill frontmatter rules.
+
 ## Technical Reference
 
-### Codex Compatibility
+### Cross-Platform Compatibility
 
-This repository uses Claude plugin marketplace metadata as the canonical source for Claude Code, Codex, and ChatGPT workspace imports. Codex supports `.claude-plugin/marketplace.json` and `plugins/<name>/.claude-plugin/plugin.json` directly, so do not add duplicate Codex-only sidecar metadata.
+This repository uses Claude plugin marketplace metadata as the canonical source for Claude Code, Codex, and ChatGPT workspace imports. Codex supports `.claude-plugin/marketplace.json` and `plugins/<name>/.claude-plugin/plugin.json` directly, so do not add duplicate Codex-only sidecar metadata. OpenCode is the one exception in this fork: it loads skills natively via `.opencode/plugins/trailofbits-skills.js`, which auto-registers all `plugins/*/skills/` directories.
 
 Rules:
 
-- Do not add `.agents/plugins/marketplace.json`, `.codex/`, `.opencode/`, or
-  `plugins/<name>/.codex-plugin/`. The validator enforces this — sidecars drift out of
-  sync with the canonical metadata, which is why the last set was removed in #173.
+- Do not add per-runtime sidecar metadata (`.agents/plugins/marketplace.json`,
+  `.codex/`, or `plugins/<name>/.codex-plugin/`). The validator enforces this — sidecars
+  drift out of sync with the canonical metadata, which is why the last set was removed in
+  #173. The single deliberate exception in this fork is the repo-root `.opencode/` plugin
+  directory (OpenCode auto-discovery), exempted in `validate_plugin_metadata.py`.
 - Keep plugin components at the plugin root using Codex-compatible default paths: `skills/`, `hooks/hooks.json`, `.mcp.json`, and `.app.json`.
 - Skill interfaces in `skills/<skill>/agents/openai.yaml` use snake_case: when that optional file
   exists, `interface.display_name` and `interface.short_description` must both be
@@ -54,18 +58,20 @@ Rules:
   the Python tests job in `lint.yml`, which already installs PyYAML.
 - Omit unknown optional author contacts instead of setting `email` or `url` to `""`.
 - If a plugin needs MCP configuration, put it in `.mcp.json` at the plugin root rather than embedding an object in `.claude-plugin/plugin.json`.
-- Both loadability checks run in CI, not in `make check` — they need the Claude Code
-  and Codex CLIs installed, which is not a reasonable local prerequisite. Run them by
-  hand if you are changing plugin metadata:
+- The OpenCode plugin at `.opencode/plugins/trailofbits-skills.js` requires no manual updates — it auto-discovers all skills.
+
+- Loadability checks run in CI, not in `make check` — they need the Claude Code and
+  Codex CLIs installed (and the OpenCode CLI for the third check), which is not a
+  reasonable local prerequisite. Run them by hand if you are changing plugin metadata:
 
   ```sh
   python3 .github/scripts/check_claude_loadability.py
   python3 .github/scripts/check_codex_loadability.py
+  python3 .github/scripts/check_opencode_loadability.py
   ```
 
-  If one fails, update the canonical Claude marketplace or the plugin root components
-  so Codex can load them through Claude marketplace compatibility — do not add a
-  sidecar to work around it.
+  If one fails, update the canonical Claude marketplace or the plugin root components so
+  all platforms can load them — do not add a sidecar to work around it.
 
 ### Plugin Structure
 
@@ -99,6 +105,8 @@ SKILL.md has "Phase 1", "for each finding", or "repeat until" sections, the plan
 a script at the plugin root, not in prose. See `plugins/variant-analysis/workflows/` for a
 worked example, and note that `${CLAUDE_PLUGIN_ROOT}` is **not** available inside a workflow
 script — it is not a hook, MCP, or LSP subprocess.
+
+**Note for OpenCode:** The bundled `.opencode/plugins/trailofbits-skills.js` auto-discovers all `plugins/*/skills/` directories — no per-plugin metadata file is needed for OpenCode. OpenCode reads the SKILL.md frontmatter directly.
 
 ### Frontmatter
 
@@ -246,7 +254,11 @@ of those and the one most likely to be missing — without it `make check` stops
 It is most of CI, not all of it. Additional checks run in CI, so a green `make check`
 is strong evidence and not a guarantee:
 
-- **the two loadability checks**, which need the Claude Code and Codex CLIs installed
+- **the three loadability checks** (Claude Code, Codex, and OpenCode), which need the
+  respective CLIs installed
+- **OpenCode needs no per-plugin registration** — `.opencode/plugins/trailofbits-skills.js`
+  auto-discovers new `plugins/*/skills/` directories, so there is nothing to update for a
+  new skill on that platform (intentional fork exception to the sidecar rule)
 - **review-walkthrough's browser checks**, which need Chrome or Chromium. Run
   `node plugins/review-walkthrough/tests/browser-check.mjs /path/to/chromium` locally.
 - **the rest of pre-commit** — actionlint, zizmor, check-yaml/json/toml,

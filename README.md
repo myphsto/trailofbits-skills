@@ -1,6 +1,6 @@
 # Trail of Bits Skills Marketplace
 
-Trail of Bits skills and plugins for AI-assisted security analysis, testing, and development. Install this marketplace in Claude Code or Codex, or import it into your ChatGPT workspace marketplace.
+Trail of Bits skills and plugins for AI-assisted security analysis, testing, and development. Install this marketplace in Claude Code or Codex, or import it into your ChatGPT workspace marketplace. OpenCode loads the skills natively via a bundled JS plugin.
 
 > Also see: [claude-code-config](https://github.com/trailofbits/claude-code-config) · [codex-config](https://github.com/trailofbits/codex-config) · [skills-curated](https://github.com/trailofbits/skills-curated) · [trailmark](https://github.com/trailofbits/trailmark) · [calcifier](https://github.com/trailofbits/calcifier) · [coop](https://github.com/trailofbits/coop)
 
@@ -37,6 +37,18 @@ Skills that include `agents/openai.yaml` also need `interface.display_name` and
 `interface.short_description` in that YAML file; plugin metadata does not supply them.
 After a metadata fix is published, sync the repository again in your workspace
 marketplace to retry failed imports.
+
+### OpenCode
+
+OpenCode discovers skills natively via the bundled `.opencode/plugins/` JS plugin.
+
+- Tell OpenCode:
+
+  ```
+  Fetch and follow instructions from https://raw.githubusercontent.com/myphsto/trailofbits-skills/main/.opencode/INSTALL.md
+  ```
+
+- Or read the install guide directly: [.opencode/INSTALL.md](.opencode/INSTALL.md)
 
 ### Local Development
 
