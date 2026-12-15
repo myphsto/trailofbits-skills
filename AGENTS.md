@@ -254,8 +254,10 @@ of those and the one most likely to be missing — without it `make check` stops
 It is most of CI, not all of it. Additional checks run in CI, so a green `make check`
 is strong evidence and not a guarantee:
 
-- **the three loadability checks** (Claude Code, Codex, and OpenCode), which need the
-  respective CLIs installed
+- **the three loadability checks** (Claude Code, Codex, and OpenCode) — the first two
+  run in CI and need their CLIs; the OpenCode one runs its static phase in CI
+  (`--skip-cli`) because the `opencode` binary hangs booting a credential-less session,
+  with the full CLI pass as a local check that needs it on PATH
 - **OpenCode needs no per-plugin registration** — `.opencode/plugins/trailofbits-skills.js`
   auto-discovers new `plugins/*/skills/` directories, so there is nothing to update for a
   new skill on that platform (intentional fork exception to the sidecar rule)

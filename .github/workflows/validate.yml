@@ -160,11 +160,12 @@ jobs:
       - name: Check Codex loadability
         run: python3 .github/scripts/check_codex_loadability.py
 
-      - name: Install OpenCode CLI
-        run: |
-          npm install --global --prefix "$RUNNER_TEMP/opencode-cli" opencode-ai@latest
-          echo "$RUNNER_TEMP/opencode-cli/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/opencode-cli/bin/opencode" --version
-
-      - name: Check OpenCode loadability
-        run: python3 .github/scripts/check_opencode_loadability.py
+      # No CLI install step on purpose, unlike the two above. The `opencode`
+      # binary hangs past any timeout when it boots a session without credentials
+      # (observed in CI: 30s subprocess timeout), and zizmor flags an ad-hoc global
+      # npm package as its own finding. So CI runs this gate's static mode — skill
+      # discovery plus frontmatter validation, deterministic and offline — while the
+      # full-CLI pass stays a local check (it needs no extra install when `opencode`
+      # is already on PATH).
+      - name: Check OpenCode loadability (static)
+        run: python3 .github/scripts/check_opencode_loadability.py --skip-cli
