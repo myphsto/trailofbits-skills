@@ -57,7 +57,7 @@
     },
     {
       "name": "culture-index",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "description": "Interprets Culture Index survey results for individuals and teams",
       "author": {
         "name": "Dan Guido"
@@ -66,7 +66,7 @@
     },
     {
       "name": "cvss-scoring",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "Produces CVSS v4.0 vector strings from plain-text vulnerability descriptions by systematically evaluating base metrics. Use when scoring a vulnerability, generating a CVSS vector, or estimating severity.",
       "author": {
         "name": "Evan Downing",
@@ -403,7 +403,7 @@
     },
     {
       "name": "code-improver",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Improves code targets — skills, plugins, or a branch's changes — through an autonomous review-and-fix workflow with a pluggable reviewer (any installed skill or agent), a cross-round findings ledger, oscillation escalation, and a mechanical scope guard.",
       "author": {
         "name": "Paweł Płatek",
