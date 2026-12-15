@@ -1,8 +1,7 @@
 ---
 name: cvss-scoring
 description: "Produces CVSS v4.0 vector strings from plain-text vulnerability descriptions by systematically evaluating base metrics. Use when scoring a vulnerability, generating a CVSS vector, or estimating severity."
-allowed-tools:
-  - Read
+allowed-tools: Read
 ---
 
 # CVSS v4.0 Vector Scoring
