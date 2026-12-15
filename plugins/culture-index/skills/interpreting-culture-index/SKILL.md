@@ -1,6 +1,6 @@
 ---
 name: interpreting-culture-index
-description: Interprets Culture Index (CI) surveys, behavioral profiles, and personality assessment data. Supports individual profile interpretation, team composition analysis (gas/brake/glue), burnout detection, profile comparison, hiring profiles, manager coaching, interview transcript analysis for trait prediction, candidate debrief, onboarding planning, and conflict mediation. Accepts extracted JSON or PDF input via OpenCV extraction script.
+description: Interprets Culture Index (CI) surveys, behavioral profiles, and personality assessment data. Supports individual profile interpretation, team composition analysis (gas/brake/glue), burnout detection, profile comparison, hiring profiles, manager coaching, interview transcript analysis for trait prediction, candidate debrief, onboarding planning, and conflict mediation. Accepts extracted JSON or PDF input via OpenCV extraction script. Use when the user shares a Culture Index PDF or JSON profile, asks what someone's CI traits mean, compares Culture Index profiles across a team or against a hiring profile, or asks about burnout risk from Survey-versus-Job gaps.
 allowed-tools: Bash Read Grep Glob Write
 ---
 
@@ -122,12 +122,12 @@ When given a PDF:
 1. Check if JSON already exists (same directory as PDF, or ask user)
 2. If not, run extraction with verification:
    ```bash
-   uv run {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
+   uv run --no-project {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
    ```
 3. Visually confirm the verification summary matches the PDF
 4. Use the extracted JSON for interpretation
 
-**If uv is not installed:** Stop and instruct user to install it (`brew install uv` or `pip install uv`). Do NOT fall back to vision.
+**If uv is not installed:** Stop and instruct user to install it (`brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`). Do NOT fall back to vision.
 
 **PDF Vision (Reference Only)**
 
@@ -144,7 +144,7 @@ Vision may be used ONLY to verify extracted values look reasonable, NOT to extra
    - Check if user provided JSON path
 2. **If only PDF:** Run extraction script with `--verify` flag
    ```bash
-   uv run {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
+   uv run --no-project {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
    ```
 3. **If extraction fails:** Report error, do NOT fall back to vision
 
