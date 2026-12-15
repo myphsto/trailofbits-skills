@@ -60,14 +60,16 @@ Rules:
 - If a plugin needs MCP configuration, put it in `.mcp.json` at the plugin root rather than embedding an object in `.claude-plugin/plugin.json`.
 - The OpenCode plugin at `.opencode/plugins/trailofbits-skills.js` requires no manual updates — it auto-discovers all skills.
 
-- Loadability checks run in CI, not in `make check` — they need the Claude Code and
-  Codex CLIs installed (and the OpenCode CLI for the third check), which is not a
-  reasonable local prerequisite. Run them by hand if you are changing plugin metadata:
+- Loadability checks run in CI, not in `make check`. The Claude Code and Codex
+  ones need their CLIs installed — not a reasonable local prerequisite. The OpenCode
+  one is different: it drives the plugin's documented v2 `setup()` contract under
+  Node.js (already a requirement of this repo), needs no `opencode` binary, and takes
+  well under a second — run it whenever you touch `.opencode/` or skill structure:
 
   ```sh
-  python3 .github/scripts/check_claude_loadability.py
-  python3 .github/scripts/check_codex_loadability.py
-  python3 .github/scripts/check_opencode_loadability.py
+  python3 .github/scripts/check_claude_loadability.py   # claude CLI required
+  python3 .github/scripts/check_codex_loadability.py    # codex CLI required
+  python3 .github/scripts/check_opencode_loadability.py # node only, no opencode binary
   ```
 
   If one fails, update the canonical Claude marketplace or the plugin root components so
@@ -106,7 +108,7 @@ a script at the plugin root, not in prose. See `plugins/variant-analysis/workflo
 worked example, and note that `${CLAUDE_PLUGIN_ROOT}` is **not** available inside a workflow
 script — it is not a hook, MCP, or LSP subprocess.
 
-**Note for OpenCode:** The bundled `.opencode/plugins/trailofbits-skills.js` auto-discovers all `plugins/*/skills/` directories — no per-plugin metadata file is needed for OpenCode. OpenCode reads the SKILL.md frontmatter directly.
+**Note for OpenCode:** The bundled `.opencode/plugins/trailofbits-skills.js` auto-discovers all `plugins/*/skills/` directories and registers each skill with its frontmatter name and description — no per-plugin metadata file is needed for OpenCode.
 
 ### Frontmatter
 
@@ -251,13 +253,24 @@ It needs `uv`, `shellcheck`, `shfmt`, `bats`, and `node` on PATH. `node` is the 
 of those and the one most likely to be missing — without it `make check` stops at
 `js-tests` with a bare `node: command not found`.
 
+Three more are installed by CI itself rather than assumed on PATH: shfmt (via
+pre-commit) and, in `lint.yml`, YARA-X (`yr`) and semgrep. The committed `mise.toml`
+pins all three for local reproducibility — the YARA-X pin matches lint.yml's exactly,
+semgrep is pinned where lint installs the unpinned latest — plus Go as well: no workflow
+installs it (the runner image provides it), but constant-time-analysis compiles Go fixtures
+during its tests. After a fresh clone run `mise install && make check`. Bump a pin with
+`mise latest <tool>` when CI moves on or a local run reveals drift.
+constant-time-analysis also cross-compiles: its tests need clang plus the aarch64 cross
+packages (`gcc-aarch64-linux-gnu libc6-dev-arm64-cross`) from apt — user-managed, per
+the tool policy.
+
 It is most of CI, not all of it. Additional checks run in CI, so a green `make check`
 is strong evidence and not a guarantee:
 
-- **the three loadability checks** (Claude Code, Codex, and OpenCode) — the first two
-  run in CI and need their CLIs; the OpenCode one runs its static phase in CI
-  (`--skip-cli`) because the `opencode` binary hangs booting a credential-less session,
-  with the full CLI pass as a local check that needs it on PATH
+- **the three loadability checks** — Claude Code and Codex under their real CLIs;
+  the OpenCode one is a Node-based contract probe of our plugin's v2 `setup()`, so it
+  needs no `opencode` binary (verified: running `opencode run` here would boot an
+  agent session that either spends model calls or hangs past any timeout budget)
 - **OpenCode needs no per-plugin registration** — `.opencode/plugins/trailofbits-skills.js`
   auto-discovers new `plugins/*/skills/` directories, so there is nothing to update for a
   new skill on that platform (intentional fork exception to the sidecar rule)

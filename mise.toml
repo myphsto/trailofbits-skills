@@ -1,0 +1,20 @@
+# Tool pins for local development.
+#
+# `make check` is "most of CI, not all of it" — but a few checks need binaries
+# that CI installs itself and that are therefore *not* assumed to be on PATH:
+# shfmt (pinned in .pre-commit-config.yaml), YARA-X (`yr`, pinned with a sha256
+# in lint.yml), and semgrep (installed unpinned in lint.yml). This file keeps
+# local runs byte-identical to CI for the version-pinned ones, so a fresh clone
+# only needs: mise install && make check.
+#
+# Bump semgrep with `mise latest semgrep` when you want CI parity with the
+# floating pip install.
+
+[tools]
+shfmt = "3.12.0"    # scop/pre-commit-shfmt rev in .pre-commit-config.yaml
+yara-x = "1.20.0"   # YARA_X_VERSION + sha256 in .github/workflows/lint.yml
+semgrep = "1.189.0" # lint.yml: pip install semgrep (unpinned; pinned here for reproducibility)
+go = "1.26.5"       # constant-time-analysis compiles Go fixtures; CI gets go from the runner image
+
+# Also needed locally, but apt territory (user-managed), not pin territory:
+# clang + gcc-aarch64-linux-gnu + libc6-dev-arm64-cross (cross-compile tests).
