@@ -10,7 +10,7 @@ Add `trailofbits-skills` to the `plugin` array in your `opencode.json` (global o
 
 ```json
 {
-  "plugin": ["trailofbits-skills@git+https://github.com/trailofbits/skills.git"]
+  "plugin": ["trailofbits-skills@git+https://github.com/myphsto/trailofbits-skills.git"]
 }
 ```
 
@@ -35,11 +35,11 @@ versions pin that resolved git dependency in a lockfile or cache, so a restart
 may not pick up the newest commit. If updates do not appear, clear OpenCode's
 package cache or reinstall the plugin.
 
-To pin a specific version:
+To pin a specific commit (this repo has no release tags yet):
 
 ```json
 {
-  "plugin": ["trailofbits-skills@git+https://github.com/trailofbits/skills.git#v1.0.0"]
+  "plugin": ["trailofbits-skills@git+https://github.com/myphsto/trailofbits-skills.git#<commit-sha>"]
 }
 ```
 
