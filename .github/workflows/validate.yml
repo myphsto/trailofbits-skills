@@ -160,12 +160,14 @@ jobs:
       - name: Check Codex loadability
         run: python3 .github/scripts/check_codex_loadability.py
 
-      # No CLI install step on purpose, unlike the two above. The `opencode`
-      # binary hangs past any timeout when it boots a session without credentials
-      # (observed in CI: 30s subprocess timeout), and zizmor flags an ad-hoc global
-      # npm package as its own finding. So CI runs this gate's static mode — skill
-      # discovery plus frontmatter validation, deterministic and offline — while the
-      # full-CLI pass stays a local check (it needs no extra install when `opencode`
-      # is already on PATH).
-      - name: Check OpenCode loadability (static)
-        run: python3 .github/scripts/check_opencode_loadability.py --skip-cli
+      # No install step on purpose: the OpenCode gate imports our plugin in
+      # Node.js and drives its documented v2 setup() contract — no `opencode`
+      # binary, no model calls, no 274 MB release download. The Claude Code and
+      # Codex gates above keep their real-CLI checks; only this one is a pure
+      # host-side contract check. Node ships on the runner image (and is already
+      # a prerequisite of `make check` locally). Running `opencode run` here was
+      # tried and rejected: its load path boots an agent session that either
+      # makes free-tier model calls or hangs past any timeout budget, while
+      # per-skill registration stays invisible in every channel a CI gate can read.
+      - name: Check OpenCode loadability
+        run: python3 .github/scripts/check_opencode_loadability.py
