@@ -67,9 +67,12 @@ REFERENCE_PATTERN = re.compile(
 
 # Paths this repo deliberately does not carry. Claude marketplace metadata is the
 # single canonical source; Codex and other runtimes read it through that compatibility.
+# FORK DEVIATION (myphsto/trailofbits-skills): upstream bans ".opencode" here too, but
+# this fork keeps .opencode/ for OpenCode skill auto-discovery — see AGENTS.md
+# "Cross-Platform Compatibility". If you sync this file from upstream, keep the ban on
+# .codex/.agents but do NOT re-add ".opencode", and update the self-test below.
 FORBIDDEN_SIDECAR_PATHS = (
     ".codex",
-    ".opencode",
     ".agents",
 )
 FORBIDDEN_PLUGIN_SIDECARS = (".codex-plugin", ".opencode-plugin")
@@ -1728,8 +1731,16 @@ def _self_test_errors(ran: list[str]) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         _build_demo(root)
+        # FORK DEVIATION (myphsto/trailofbits-skills): upstream's self-test asserts the
+        # .opencode sidecar is flagged, but this fork keeps .opencode/ on purpose for
+        # OpenCode auto-discovery — assert the opposite instead. If you sync from
+        # upstream, keep this flipped and do not restore the ban above.
         _write(root / ".opencode" / "plugin.json", "{}\n")
-        _check(ran, "forbidden .opencode sidecar", any(".opencode" in e for e in _errors_for(root)))
+        _check(
+            ran,
+            ".opencode sidecar allowed (fork exception)",
+            not any(".opencode" in e for e in _errors_for(root)),
+        )
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
